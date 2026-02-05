@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>포스트잇 메모</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s
+        }
+
+        body.dark {
+            background: #1a1a1a;
+            color: #eee
+        }
+
+        body.light {
+            background: #f0f0f0;
+            color: #333
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .header h1 {
+            font-size: 24px
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .header button {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px
+        }
+
+        .grid {
+            display: grid;
+            gap: 15px
+        }
+
+        .postit {
+            border-radius: 3px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.2s;
+            min-height: 180px
+        }
+
+        body.dark .postit {
+            border: 2px solid #fff;
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5)
+        }
+
+        body.light .postit {
+            border: 2px solid #333;
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.15)
+        }
+
+        .postit:hover {
+            transform: rotate(-1deg) scale(1.02);
+            z-index: 10
+        }
+
+        .postit-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.3)
+        }
+
+        .postit-title {
+            flex: 1;
+            border: none;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            background: transparent;
+            outline: none
+        }
+
+        body.dark .postit-title {
+            color: #eee
+        }
+
+        body.light .postit-title {
+            color: #333
+        }
+
+        .postit-color {
+            width: 28px;
+            height: 28px;
+            border: none;
+            cursor: pointer;
+            margin-right: 8px;
+            border-radius: 4px
+        }
+
+        .postit-content {
+            flex: 1;
+            border: none;
+            padding: 10px 12px;
+            font-size: 12px;
+            resize: none;
+            outline: none;
+            background: transparent;
+            line-height: 1.5
+        }
+
+        body.dark .postit-content {
+            color: #ddd
+        }
+
+        body.light .postit-content {
+            color: #333
+        }
+
+        .postit-date {
+            font-size: 10px;
+            padding: 6px 12px;
+            opacity: 0.6;
+            text-align: right
+        }
+
+        .postit-del {
+            position: absolute;
+            top: 8px;
+            right: 40px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 11px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            background: rgba(128, 128, 128, 0.3)
+        }
+
+        .postit:hover .postit-del {
+            opacity: 1
+        }
+
+        .add-postit {
+            border: 3px dashed #666;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 36px;
+            color: #666;
+            transition: all 0.2s;
+            min-height: 180px
+        }
+
+        .add-postit:hover {
+            border-color: #999;
+            color: #999;
+            transform: scale(1.02)
+        }
+
+        .count {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <div class="header">
+        <h1>📌 포스트잇 메모</h1>
+        <div class="header-btns">
+            <button onclick="addNote()">+ 새 메모</button>
+            <button onclick="toggleTheme()" id="themeBtn">☀️ 라이트</button>
+        </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="count" id="count">0개</div>
+
+    <script>
+        let D = JSON.parse(localStorage.postits || '[]');
+        let theme = localStorage.postitTheme || 'dark';
+
+        function getMinSize() {
+            let cnt = D.length + 1;
+            if (cnt <= 4) return 280;
+            if (cnt <= 9) return 240;
+            if (cnt <= 16) return 200;
+            if (cnt <= 25) return 170;
+            if (cnt <= 36) return 150;
+            return 130;
+        }
+
+        function render() {
+            let minSize = getMinSize();
+            const grid = document.getElementById('grid');
+            grid.style.gridTemplateColumns = `repeat(auto-fill, minmax(${minSize}px, 1fr))`;
+
+            let html = D.map(n => {
+                let bg = n.color || 'transparent';
+                let textColor = n.color ? '#333' : '';
+                let style = `background:${bg}`;
+                return `<div class="postit" style="${style}">
+                    <div class="postit-header">
+                        <input class="postit-title" value="${esc(n.title)}" placeholder="제목" onchange="upd('${n.id}','title',this.value)" ${textColor ? `style="color:${textColor}"` : ''}>
+                        <input type="color" class="postit-color" value="${n.color || '#ffffa5'}" onchange="upd('${n.id}','color',this.value)" title="색상 선택">
+                    </div>
+                    <textarea class="postit-content" placeholder="메모 입력..." onchange="upd('${n.id}','content',this.value)" ${textColor ? `style="color:${textColor}"` : ''}>${esc(n.content)}</textarea>
+                    <div class="postit-date">${ago(n.t)}</div>
+                    <button class="postit-del" onclick="del('${n.id}')">✕</button>
+                </div>`;
+            }).join('');
+            html += `<div class="add-postit" onclick="addNote()">+</div>`;
+            grid.innerHTML = html;
+            document.getElementById('count').textContent = D.length + '개';
+        }
+
+        function addNote() {
+            D.unshift({ id: Date.now() + '', title: '', content: '', t: Date.now(), color: null });
+            save(); render();
+        }
+
+        function upd(id, field, val) {
+            let n = D.find(x => x.id == id);
+            if (!n) return;
+            n[field] = val;
+            n.t = Date.now();
+            save();
+            if (field === 'color') render();
+        }
+
+        function del(id) {
+            if (!confirm('삭제?')) return;
+            D = D.filter(x => x.id != id);
+            save(); render();
+        }
+
+        function save() { localStorage.postits = JSON.stringify(D); }
+        function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function ago(t) {
+            let d = Date.now() - t;
+            return d < 6e4 ? '방금' : d < 36e5 ? ~~(d / 6e4) + '분전' : d < 864e5 ? ~~(d / 36e5) + '시간전' : new Date(t).toLocaleDateString();
+        }
+
+        function applyTheme() {
+            document.body.className = theme;
+            document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️ 라이트' : '🌙 다크';
+            localStorage.postitTheme = theme;
+        }
+
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+        }
+
+        applyTheme();
+        render();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메모장</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: sans-serif;
+            display: flex;
+            height: 100vh;
+            transition: all 0.3s
+        }
+
+        body.dark {
+            background: #0d0d0d;
+            color: #eee
+        }
+
+        body.light {
+            background: #f5f5f5;
+            color: #333
+        }
+
+        .side {
+            width: 240px;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            transition: all 0.3s
+        }
+
+        body.dark .side {
+            background: #141414;
+            border-right: 1px solid #222
+        }
+
+        body.light .side {
+            background: #fff;
+            border-right: 1px solid #ddd
+        }
+
+        .side button {
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer
+        }
+
+        body.dark .side button {
+            background: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333
+        }
+
+        body.dark .bar button {
+            background: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333
+        }
+
+        body.dark .tools button {
+            background: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333
+        }
+
+        body.dark .grid-btn {
+            background: #0d0d0d;
+            color: #fff;
+            border: 1px solid #333
+        }
+
+        .list {
+            flex: 1;
+            overflow-y: auto
+        }
+
+        .item {
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s
+        }
+
+        body.dark .item {
+            border-bottom: 1px solid #333
+        }
+
+        body.light .item {
+            border-bottom: 1px solid #eee
+        }
+
+        body.dark .item.on {
+            background: #333
+        }
+
+        body.light .item.on {
+            background: #e3f2fd
+        }
+
+        .item small {
+            color: #888;
+            font-size: 12px
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px
+        }
+
+        .bar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            align-items: center
+        }
+
+        .bar input {
+            flex: 1;
+            padding: 8px;
+            font-size: 16px
+        }
+
+        body.dark .bar input {
+            background: #1a1a1a;
+            color: #eee;
+            border: 1px solid #333
+        }
+
+        body.light .bar input {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ddd
+        }
+
+        .bar button {
+            padding: 8px 12px;
+            cursor: pointer
+        }
+
+        .tools {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px
+        }
+
+        .tools button {
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .tools input[type="color"] {
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border: none;
+            padding: 2px
+        }
+
+        #content {
+            flex: 1;
+            padding: 10px;
+            outline: none;
+            overflow-y: auto;
+            transition: all 0.3s
+        }
+
+        body.dark #content {
+            background: #141414;
+            border: 1px solid #222;
+            color: #eee
+        }
+
+        body.light #content {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #333
+        }
+
+        .foot {
+            margin-top: 5px;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .theme-btn {
+            padding: 8px 12px;
+            cursor: pointer;
+            margin-left: 10px
+        }
+
+        /* 포스트잇 바둑판 */
+        .grid-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            overflow-y: auto;
+            padding: 20px
+        }
+
+        body.dark .grid-modal {
+            background: #0d0d0d
+        }
+
+        body.light .grid-modal {
+            background: #f0f0f0
+        }
+
+        .grid-modal.show {
+            display: block
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px
+        }
+
+        .grid-header h2 {
+            font-size: 20px
+        }
+
+        .grid-btns {
+            display: flex;
+            gap: 10px
+        }
+
+        .grid-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+            border-radius: 5px
+        }
+
+        .grid-container {
+            display: grid;
+            gap: 12px
+        }
+
+        .postit {
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2)
+        }
+
+        .postit:hover {
+            transform: rotate(-1deg) scale(1.02);
+            z-index: 10
+        }
+
+        .postit-title {
+            width: 100%;
+            border: none;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.1);
+            outline: none
+        }
+
+        .postit-content {
+            flex: 1;
+            border: none;
+            padding: 8px 10px;
+            font-size: 11px;
+            resize: none;
+            outline: none;
+            background: transparent;
+            line-height: 1.4
+        }
+
+        .postit-date {
+            font-size: 9px;
+            padding: 4px 10px;
+            opacity: 0.6;
+            text-align: right
+        }
+
+        .postit-del {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 10px;
+            opacity: 0;
+            transition: opacity 0.2s
+        }
+
+        .postit:hover .postit-del {
+            opacity: 1
+        }
+
+        /* 포스트잇 색상들 */
+        .postit.c0 {
+            background: #ffffa5
+        }
+
+        .postit.c1 {
+            background: #ff7eb9
+        }
+
+        .postit.c2 {
+            background: #7afcff
+        }
+
+        .postit.c3 {
+            background: #98ff98
+        }
+
+        .postit.c4 {
+            background: #ffb347
+        }
+
+        .postit.c5 {
+            background: #dda0dd
+        }
+
+        .postit.c0 .postit-title,
+        .postit.c0 .postit-content {
+            color: #333
+        }
+
+        .postit.c1 .postit-title,
+        .postit.c1 .postit-content {
+            color: #333
+        }
+
+        .postit.c2 .postit-title,
+        .postit.c2 .postit-content {
+            color: #333
+        }
+
+        .postit.c3 .postit-title,
+        .postit.c3 .postit-content {
+            color: #333
+        }
+
+        .postit.c4 .postit-title,
+        .postit.c4 .postit-content {
+            color: #333
+        }
+
+        .postit.c5 .postit-title,
+        .postit.c5 .postit-content {
+            color: #333
+        }
+
+        .add-postit {
+            border: 2px dashed #666;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 24px;
+            color: #666;
+            transition: all 0.2s
+        }
+
+        .add-postit:hover {
+            border-color: #999;
+            color: #999;
+            transform: scale(1.02)
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <aside class="side">
+        <button onclick="add()">+ 새 메모</button>
+        <button onclick="showGrid()">▦ 바둑판 보기</button>
+        <div class="list" id="list"></div>
+        <div style="font-size:12px;color:#888" id="cnt">0개</div>
+    </aside>
+    <main class="main">
+        <div class="bar">
+            <input id="title" placeholder="제목">
+            <button onclick="save()">저장</button>
+            <button onclick="dl()">다운</button>
+            <button onclick="del()">삭제</button>
+            <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️</button>
+        </div>
+        <div class="tools">
+            <button onclick="f('bold')"><b>B</b></button>
+            <button onclick="f('italic')"><i>I</i></button>
+            <button onclick="f('underline')"><u>U</u></button>
+            <button onclick="f('strikeThrough')"><s>S</s></button>
+            <button onclick="f('insertUnorderedList')">•</button>
+            <input type="color" value="#000" onchange="f('foreColor',this.value)">
+        </div>
+        <div id="content" contenteditable oninput="auto()"></div>
+        <div class="foot"><span id="ch">0자</span><span id="sv"></span></div>
+    </main>
+
+    <div class="grid-modal" id="gridModal">
+        <div class="grid-header">
+            <h2>📋 포스트잇 보기</h2>
+            <div class="grid-btns">
+                <button class="grid-btn" onclick="addPostit()">+ 새 메모</button>
+                <button class="grid-btn" onclick="hideGrid()">✕ 닫기</button>
+            </div>
+        </div>
+        <div class="grid-container" id="gridContainer"></div>
+    </div>
+
+    <script>
+        let D = JSON.parse(localStorage.notes || '[]'), cur = null, T;
+        let theme = localStorage.theme || 'dark';
+        const $ = id => document.getElementById(id);
+
+        function applyTheme() {
+            document.body.className = theme;
+            $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+            localStorage.theme = theme;
+        }
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+        }
+        function render() {
+            $('list').innerHTML = D.map(n => `<div class="item ${n.id == cur ? 'on' : ''}" onclick="sel('${n.id}')"><div>${n.title || '제목없음'}</div><small>${ago(n.t)}</small></div>`).join('') || '<div style="padding:20px;color:#888">없음</div>';
+            $('cnt').textContent = D.length + '개';
+        }
+        function sel(id) {
+            let n = D.find(x => x.id == id); if (!n) return;
+            cur = id; $('title').value = n.title; $('content').innerHTML = n.content; ch(); render();
+            hideGrid();
+        }
+        function add() {
+            let n = { id: Date.now() + '', title: '', content: '', t: Date.now(), c: Math.floor(Math.random() * 6) };
+            D.unshift(n); st(); sel(n.id); $('title').focus();
+        }
+        function save() {
+            if (!cur) return; let n = D.find(x => x.id == cur); if (!n) return;
+            n.title = $('title').value; n.content = $('content').innerHTML; n.t = Date.now();
+            let i = D.indexOf(n); if (i > 0) { D.splice(i, 1); D.unshift(n); }
+            st(); render(); $('sv').textContent = '저장: ' + ago(n.t);
+        }
+        function del() {
+            if (!cur || !confirm('삭제?')) return;
+            D = D.filter(x => x.id != cur); st();
+            D.length ? sel(D[0].id) : (cur = null, $('title').value = '', $('content').innerHTML = '');
+            render();
+        }
+        function dl() {
+            if (!cur) return; let n = D.find(x => x.id == cur);
+            let a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([$('content').innerText]));
+            a.download = (n?.title || '메모') + '.txt'; a.click();
+        }
+        function f(c, v = null) { document.execCommand(c, false, v); $('content').focus(); }
+        function auto() { ch(); clearTimeout(T); T = setTimeout(save, 2000); }
+        function ch() { $('ch').textContent = ($('content').innerText || '').replace(/\s/g, '').length + '자'; }
+        function st() { localStorage.notes = JSON.stringify(D); }
+        function ago(t) { let d = Date.now() - t; return d < 6e4 ? '방금' : d < 36e5 ? ~~(d / 6e4) + '분전' : d < 864e5 ? ~~(d / 36e5) + '시간전' : new Date(t).toLocaleDateString(); }
+
+        // 포스트잇 바둑판
+        function getGridSize() {
+            let cnt = D.length + 1;
+            if (cnt <= 4) return { cols: 2, size: 200 };
+            if (cnt <= 9) return { cols: 3, size: 180 };
+            if (cnt <= 16) return { cols: 4, size: 150 };
+            if (cnt <= 25) return { cols: 5, size: 130 };
+            return { cols: 6, size: 110 };
+        }
+        function showGrid() {
+            renderGrid();
+            $('gridModal').classList.add('show');
+        }
+        function hideGrid() {
+            $('gridModal').classList.remove('show');
+        }
+        function renderGrid() {
+            let { cols, size } = getGridSize();
+            $('gridContainer').style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+            let html = D.map((n, i) => {
+                let plain = n.content.replace(/<[^>]+>/g, '');
+                let c = n.c !== undefined ? n.c : i % 6;
+                return `<div class="postit c${c}" style="height:${size}px" data-id="${n.id}">
+                    <input class="postit-title" value="${esc(n.title)}" placeholder="제목" onchange="updatePostit('${n.id}','title',this.value)">
+                    <textarea class="postit-content" placeholder="메모 입력..." onchange="updatePostit('${n.id}','content',this.value)">${esc(plain)}</textarea>
+                    <div class="postit-date">${ago(n.t)}</div>
+                    <button class="postit-del" onclick="delPostit('${n.id}')">✕</button>
+                </div>`;
+            }).join('');
+            html += `<div class="add-postit" style="height:${size}px" onclick="addPostit()">+</div>`;
+            $('gridContainer').innerHTML = html;
+        }
+        function addPostit() {
+            let n = { id: Date.now() + '', title: '', content: '', t: Date.now(), c: Math.floor(Math.random() * 6) };
+            D.unshift(n); st(); render(); renderGrid();
+        }
+        function updatePostit(id, field, val) {
+            let n = D.find(x => x.id == id);
+            if (!n) return;
+            if (field === 'title') n.title = val;
+            else n.content = val;
+            n.t = Date.now();
+            st(); render();
+        }
+        function delPostit(id) {
+            if (!confirm('삭제?')) return;
+            D = D.filter(x => x.id != id);
+            st(); render(); renderGrid();
+            if (cur == id) { cur = null; $('title').value = ''; $('content').innerHTML = ''; }
+        }
+        function esc(s) { return (s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        applyTheme();
+        render(); D.length ? sel(D[0].id) : add();
+    </script>
+</body>
+
+</html>

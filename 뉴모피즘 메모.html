@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>웹 메모장</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">📝 메모장</h1>
+                <button class="new-note-btn" id="newNoteBtn">
+                    <span class="plus-icon">+</span>
+                    새 메모
+                </button>
+            </div>
+            <div class="notes-list" id="notesList">
+                <!-- 메모 목록이 여기에 표시됩니다 -->
+            </div>
+            <div class="sidebar-footer">
+                <div class="note-count" id="noteCount">메모 0개</div>
+            </div>
+        </aside>
+
+        <!-- 메인 에디터 영역 -->
+        <main class="editor-area">
+            <div class="editor-header">
+                <input type="text" class="note-title" id="noteTitle" placeholder="제목 없음">
+                <div class="editor-actions">
+                    <button class="action-btn" id="saveBtn" title="저장 (Ctrl+S)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                            <polyline points="17 21 17 13 7 13 7 21" />
+                            <polyline points="7 3 7 8 15 8" />
+                        </svg>
+                    </button>
+                    <button class="action-btn" id="downloadBtn" title="다운로드">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                    </button>
+                    <button class="action-btn delete-btn" id="deleteBtn" title="삭제">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 서식 도구 모음 -->
+            <div class="formatting-toolbar">
+                <button class="format-btn" data-command="bold" title="굵게 (Ctrl+B)">
+                    <strong>B</strong>
+                </button>
+                <button class="format-btn" data-command="italic" title="기울임 (Ctrl+I)">
+                    <em>I</em>
+                </button>
+                <button class="format-btn" data-command="underline" title="밑줄 (Ctrl+U)">
+                    <u>U</u>
+                </button>
+                <button class="format-btn" data-command="strikeThrough" title="취소선">
+                    <s>S</s>
+                </button>
+                <div class="toolbar-divider"></div>
+                <button class="format-btn" data-command="insertUnorderedList" title="목록">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="4" cy="6" r="2" />
+                        <circle cx="4" cy="12" r="2" />
+                        <circle cx="4" cy="18" r="2" />
+                        <rect x="8" y="5" width="14" height="2" />
+                        <rect x="8" y="11" width="14" height="2" />
+                        <rect x="8" y="17" width="14" height="2" />
+                    </svg>
+                </button>
+                <button class="format-btn" data-command="insertOrderedList" title="번호 목록">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <text x="2" y="8" font-size="7" font-weight="bold">1</text>
+                        <text x="2" y="14" font-size="7" font-weight="bold">2</text>
+                        <text x="2" y="20" font-size="7" font-weight="bold">3</text>
+                        <rect x="10" y="5" width="12" height="2" />
+                        <rect x="10" y="11" width="12" height="2" />
+                        <rect x="10" y="17" width="12" height="2" />
+                    </svg>
+                </button>
+                <div class="toolbar-divider"></div>
+                <select class="font-size-select" id="fontSizeSelect" title="글자 크기">
+                    <option value="1">작게</option>
+                    <option value="3" selected>보통</option>
+                    <option value="5">크게</option>
+                    <option value="7">매우 크게</option>
+                </select>
+                <input type="color" class="color-picker" id="colorPicker" value="#333333" title="글자 색상">
+            </div>
+
+            <div class="editor-content" id="noteContent" contenteditable="true" placeholder="메모를 입력하세요..."></div>
+
+            <div class="editor-footer">
+                <span class="char-count" id="charCount">0 글자</span>
+                <span class="last-saved" id="lastSaved"></span>
+            </div>
+        </main>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
